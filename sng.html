@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sretna Nova 2027. godina! // Dev Edition</title>
+
+  <!-- OPEN GRAPH ZA VIBER / WHATSAPP / TELEGRAM / FACEBOOK PREVIEW -->
+  <!-- ZAMIJENI "TVOJ-REPO" SA IMENOM SVOG GITHUB REPOZITORIJA -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Sretna Nova 2027. godina! // Dev Edition" />
+  <meta property="og:description" content="Neka sve prođe bez bug-ova u produkciji! Otvori interaktivnu 3D čestitku i pošalji odgovor." />
+  <meta property="og:url" content="https://saracen7mi.github.io/TVOJ-REPO/" />
+  <meta property="og:image" content="https://saracen7mi.github.io/TVOJ-REPO/og-image.png" />
+  <meta property="og:image:secure_url" content="https://saracen7mi.github.io/TVOJ-REPO/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- TWITTER / X PREVIEW -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Sretna Nova 2027. godina! // Dev Edition" />
+  <meta name="twitter:description" content="Neka sve prođe bez bug-ova u produkciji!" />
+  <meta name="twitter:image" content="https://saracen7mi.github.io/TVOJ-REPO/og-image.png" />
+
+  <style>
+    :root {
+      --bg: #070d14;
+      --grid: rgba(45, 212, 191, 0.08);
+      --cyan: #2dd4bf;
+      --green: #4ade80;
+      --gold: #facc15;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --panel: rgba(15, 23, 42, 0.88);
+      --border: rgba(45, 212, 191, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      -webkit-user-select: none;
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 14px 16px 8px;
+      text-align: center;
+      z-index: 10;
+      pointer-events: none;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+    }
+
+    header h1 {
+      font-size: clamp(1.05rem, 4.2vw, 1.6rem);
+      color: #f8fafc;
+      letter-spacing: 0.06em;
+    }
+
+    header p {
+      font-size: clamp(0.68rem, 2.5vw, 0.85rem);
+      color: var(--green);
+      margin-top: 4px;
+    }
+
+    #scene {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+    #scene:active { cursor: grabbing; }
+
+    .controls {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      z-index: 20;
+      width: min(96vw, 680px);
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.78rem;
+      padding: 9px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover { border-color: var(--cyan); }
+    button:active { transform: scale(0.96); }
+
+    button.primary {
+      background: rgba(250, 204, 21, 0.16);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    button.accent {
+      background: rgba(74, 222, 128, 0.16);
+      border-color: var(--green);
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .status {
+      position: fixed;
+      top: 66px;
+      left: 12px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      background: rgba(7, 13, 20, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 6px;
+      padding: 6px 8px;
+      pointer-events: none;
+      z-index: 10;
+      line-height: 1.4;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: min(100%, 420px);
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal h2 {
+      font-size: 1rem;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .modal small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-bottom: 12px;
+    }
+
+    .modal input,
+    .modal textarea {
+      width: 100%;
+      background: #070d14;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 10px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .modal input:focus,
+    .modal textarea:focus {
+      border-color: var(--cyan);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      color: #022c22;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 60;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>SRETNA NOVA 2027. GODINA!</h1>
+    <p>// NEKA SVE PROĐE BEZ BUG-OVA U PRODUKCIJI!</p>
+  </header>
+
+  <div class="status" id="statusBox">
+    phase: <span id="phaseLabel">INIT_AXES</span><br />
+    fps: <span id="fpsLabel">60</span> | bugs_fixed: <span id="bugCount">42</span>
+  </div>
+
+  <canvas id="scene"></canvas>
+
+  <div class="controls">
+    <button id="pauseBtn">⏸ Pauza</button>
+    <button id="resetBtn">↺ git reset & run</button>
+    <button class="primary" id="replyOpenBtn">↩ Odgovori</button>
+    <button class="accent" id="ogBtn">⬇ og-image.png</button>
+  </div>
+
+  <div class="modal-backdrop" id="replyModal">
+    <div class="modal">
+      <h2>// Odgovori na čestitku</h2>
+      <small id="replyHint">Poruka će se iscrtati direktno na čestitki.</small>
+      <input type="text" id="senderName" placeholder="Tvoje ime (npr. Amar)" maxlength="32" />
+      <textarea id="replyText" rows="3" maxlength="120" placeholder="Hvala, živ bio! Sve najbolje u 2027."></textarea>
+      <div class="modal-actions">
+        <button id="closeModalBtn">Zatvori</button>
+        <button id="drawOnlyBtn">Iscrtaj na jelki</button>
+        <button class="accent" id="copyReplyBtn">Kopiraj</button>
+        <button class="primary" id="sendViberBtn">Pošalji na Viber</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const TARGET_TO = params.get("to") || "";
+    const WEBHOOK_URL = params.get("webhook") || "";
+
+    if (TARGET_TO) {
+      document.getElementById("replyHint").textContent =
+        `Poruka za: ${TARGET_TO} — iscrtat će se na čestitki.`;
+    }
+
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+
+    let W = 0, H = 0, DPR = 1;
+    function resize() {
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.floor(W * DPR);
+      canvas.height = Math.floor(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // State
+    let running = true;
+    let loopTime = 0;
+    const LOOP_DURATION = 13.0; // sekundi
+    let rotY = 0;
+    let rotX = 0.18;
+    let dragging = false;
+    let lastX = 0, lastY = 0;
+    let userMessage = "";
+    let userSender = "";
+    let bugsFixed = 42;
+    let fireworks = [];
+
+    const codeTokens = ["{ }", ";", "++", "=>", "0", "1", "[]", "if", "try", "ok", "λ", "π"];
+
+    // Drag rotacija
+    canvas.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      rotY += dx * 0.008;
+      rotX = Math.max(-0.5, Math.min(0.65, rotX + dy * 0.005));
+    });
+    window.addEventListener("pointerup", () => { dragging = false; });
+
+    function project(x, y, z, angleY, angleX) {
+      const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+      const x1 = x * cosY - z * sinY;
+      const z1 = x * sinY + z * cosY;
+
+      const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = y * sinX + z1 * cosX;
+
+      const fov = Math.min(W, H) * 0.85;
+      const dist = 520;
+      const scale = fov / (dist + z2);
+      return {
+        x: W / 2 + x1 * scale,
+        y: H / 2 + 28 - y2 * scale,
+        s: scale,
+        z: z2
+      };
+    }
+
+    function spawnFirework(cx, cy) {
+      const colors = ["#facc15", "#2dd4bf", "#4ade80", "#f8fafc"];
+      for (let i = 0; i < 20; i++) {
+        const ang = (Math.PI * 2 * i) / 20 + Math.random() * 0.2;
+        const spd = 1.2 + Math.random() * 2.8;
+        fireworks.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 0.6,
+          life: 1,
+          token: codeTokens[i % codeTokens.length],
+          color: colors[i % colors.length]
+        });
+      }
+    }
+
+    function drawFrame(dt) {
+      ctx.clearRect(0, 0, W, H);
+
+      if (running) {
+        loopTime += dt;
+        if (loopTime >= LOOP_DURATION) {
+          loopTime = 0;
+          bugsFixed++;
+          document.getElementById("bugCount").textContent = bugsFixed;
+        }
+        if (!dragging) rotY += dt * 0.48;
+      }
+
+      const t = loopTime;
+      const pAxes = Math.min(1, t / 2.2);
+      const pTree = Math.max(0, Math.min(1, (t - 1.6) / 5.5));
+      const pStar = Math.max(0, Math.min(1, (t - 6.8) / 2.2));
+
+      let phase = "INIT_AXES";
+      if (t >= 1.6 && t < 6.8) phase = "BUILD_TREE_SPIRAL";
+      else if (t >= 6.8 && t < 10.5) phase = "DEPLOY_STAR_2027";
+      else if (t >= 10.5) phase = "PROD_READY_LOOP";
+      document.getElementById("phaseLabel").textContent = phase;
+
+      const scaleUnit = Math.min(W, H) * 0.0022;
+      const axisLen = 190 * scaleUnit * 1.45 * pAxes;
+
+      // 3D Ose
+      const origin = project(0, -135, 0, rotY, rotX);
+      const axes = [
+        { p: project(axisLen, -135, 0, rotY, rotX), label: "X (coffee)", color: "rgba(45,212,191,0.65)" },
+        { p: project(0, -135 + axisLen * 1.75, 0, rotY, rotX), label: "Y (uptime)", color: "rgba(74,222,128,0.65)" },
+        { p: project(0, -135, axisLen, rotY, rotX), label: "Z (bugs→0)", color: "rgba(250,204,21,0.65)" }
+      ];
+
+      axes.forEach(a => {
+        ctx.strokeStyle = a.color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(origin.x, origin.y);
+        ctx.lineTo(a.p.x, a.p.y);
+        ctx.stroke();
+
+        ctx.fillStyle = a.color;
+        ctx.font = "11px monospace";
+        ctx.fillText(a.label, a.p.x + 6, a.p.y + 4);
+      });
+
+      // ROOT_NODE_STABLO
+      ctx.fillStyle = "#0f172a";
+      ctx.strokeStyle = "#2dd4bf";
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(origin.x - 16, origin.y - 4, 32, 34);
+      ctx.strokeRect(origin.x - 16, origin.y - 4, 32, 34);
+      ctx.fillStyle = "#2dd4bf";
+      ctx.font = "10px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("ROOT_NODE", origin.x, origin.y + 44);
+      ctx.textAlign = "left";
+
+      // Parametarska spirala jelke
+      const totalPts = 220;
+      const drawPts = Math.floor(totalPts * pTree);
+      let prev = null;
+
+      for (let i = 0; i < drawPts; i++) {
+        const u = i / (totalPts - 1);
+        const angle = u * Math.PI * 16;
+        const radius = (1 - u) * 140;
+        const y = -125 + u * 290;
+        const x = Math.cos(angle) * radius;
+        const z = Math.sin(angle) * radius;
+
+        const pt = project(x, y, z, rotY, rotX);
+        if (prev) {
+          ctx.strokeStyle = i % 2 === 0
+            ? `rgba(45, 212, 191, ${0.45 + u * 0.45})`
+            : `rgba(74, 222, 128, ${0.45 + u * 0.45})`;
+          ctx.lineWidth = 2.2 * Math.max(0.5, pt.s);
+          ctx.beginPath();
+          ctx.moveTo(prev.x, prev.y);
+          ctx.lineTo(pt.x, pt.y);
+          ctx.stroke();
+        }
+
+        if (i % 14 === 0) {
+          ctx.fillStyle = i % 28 === 0 ? "#facc15" : "#e2e8f0";
+          ctx.font = `${Math.max(10, Math.round(12 * pt.s))}px monospace`;
+          ctx.fillText(codeTokens[(i / 14) % codeTokens.length], pt.x - 6, pt.y + 4);
+        }
+        prev = pt;
+      }
+
+      // Zvijezda i 2027 na vrhu
+      const top = project(0, 178, 0, rotY, rotX);
+      if (pStar > 0) {
+        ctx.save();
+        ctx.translate(top.x, top.y);
+        ctx.scale(pStar, pStar);
+
+        // Glow
+        const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, 42);
+        grad.addColorStop(0, "rgba(250, 204, 21, 0.7)");
+        grad.addColorStop(1, "rgba(250, 204, 21, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, 42, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 5-kraka zvijezda
+        ctx.strokeStyle = "#facc15";
+        ctx.fillStyle = "rgba(250, 204, 21, 0.25)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? 22 : 9;
+          const a = (Math.PI * i) / 5 - Math.PI / 2;
+          if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#facc15";
+        ctx.font = "bold 20px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("2027", 0, 44);
+        ctx.restore();
+        ctx.textAlign = "left";
+
+        if (Math.random() < 0.05 && fireworks.length < 80) {
+          spawnFirework(top.x, top.y);
+        }
+      }
+
+      // Vatromet od koda
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const f = fireworks[i];
+        f.x += f.vx;
+        f.y += f.vy;
+        f.vy += 0.035;
+        f.life -= dt * 0.85;
+        if (f.life <= 0) {
+          fireworks.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = f.life;
+        ctx.fillStyle = f.color;
+        ctx.font = "bold 12px monospace";
+        ctx.fillText(f.token, f.x, f.y);
+      }
+      ctx.globalAlpha = 1;
+
+      // Korisnikov odgovor ispisan direktno na čestitki
+      if (userMessage) {
+        const boxW = Math.min(W - 36, 460);
+        const boxX = (W - boxW) / 2;
+        const boxY = H - 145;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(boxX, boxY, boxW, 66, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#facc15";
+        ctx.font = "bold 11px monospace";
+        ctx.textAlign = "center";
+        const fromLabel = userSender ? `// Odgovor od: ${userSender}` : "// Odgovor:";
+        ctx.fillText(fromLabel, W / 2, boxY + 22);
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "13px monospace";
+        ctx.fillText(`"${userMessage}"`, W / 2, boxY + 46);
+        ctx.textAlign = "left";
+      }
+    }
+
+    let lastTs = performance.now();
+    let fpsAccum = 0, fpsCount = 0;
+    function tick(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      fpsAccum += dt;
+      fpsCount++;
+      if (fpsAccum >= 0.5) {
+        document.getElementById("fpsLabel").textContent = Math.round(fpsCount / fpsAccum);
+        fpsAccum = 0;
+        fpsCount = 0;
+      }
+      drawFrame(dt);
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    // UI Helperi
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    document.getElementById("pauseBtn").addEventListener("click", (e) => {
+      running = !running;
+      e.target.textContent = running ? "⏸ Pauza" : "▶ Nastavi";
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      loopTime = 0;
+      fireworks = [];
+      showToast("git reset --hard && run");
+    });
+
+    // Modal Odgovori
+    const modal = document.getElementById("replyModal");
+    document.getElementById("replyOpenBtn").addEventListener("click", () => modal.classList.add("open"));
+    document.getElementById("closeModalBtn").addEventListener("click", () => modal.classList.remove("open"));
+
+    function applyReplyToCanvas() {
+      userSender = document.getElementById("senderName").value.trim();
+      userMessage = document.getElementById("replyText").value.trim() || "Hvala, živ bio!";
+      spawnFirework(W / 2, H / 3);
+      if (WEBHOOK_URL) {
+        fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ to: TARGET_TO, from: userSender, message: userMessage, ts: new Date().toISOString() })
+        }).catch(() => {});
+      }
+    }
+
+    document.getElementById("drawOnlyBtn").addEventListener("click", () => {
+      applyReplyToCanvas();
+      modal.classList.remove("open");
+      showToast("Iscrtano na čestitki!");
+    });
+
+    document.getElementById("copyReplyBtn").addEventListener("click", () => {
+      applyReplyToCanvas();
+      const text = `${userSender ? userSender + ": " : ""}${userMessage} — Sretna Nova 2027!`;
+      navigator.clipboard.writeText(text).then(() => showToast("Odgovor kopiran!"));
+    });
+
+    document.getElementById("sendViberBtn").addEventListener("click", () => {
+      applyReplyToCanvas();
+      const text = `${userSender ? userSender + ": " : ""}${userMessage}\n${window.location.href}`;
+      window.location.href = `viber://forward?text=${encodeURIComponent(text)}`;
+    });
+
+    // Generator og-image.png (1200x630) za GitHub Pages / Viber preview
+    document.getElementById("ogBtn").addEventListener("click", () => {
+      const off = document.createElement("canvas");
+      off.width = 1200;
+      off.height = 630;
+      const octx = off.getContext("2d");
+
+      octx.fillStyle = "#070d14";
+      octx.fillRect(0, 0, 1200, 630);
+
+      // Mreža
+      octx.strokeStyle = "rgba(45, 212, 191, 0.1)";
+      octx.lineWidth = 1;
+      for (let x = 0; x < 1200; x += 40) {
+        octx.beginPath(); octx.moveTo(x, 0); octx.lineTo(x, 630); octx.stroke();
+      }
+      for (let y = 0; y < 630; y += 40) {
+        octx.beginPath(); octx.moveTo(0, y); octx.lineTo(1200, y); octx.stroke();
+      }
+
+      // Jelka spirala
+      octx.strokeStyle = "#2dd4bf";
+      octx.lineWidth = 4;
+      octx.beginPath();
+      for (let i = 0; i < 220; i++) {
+        const u = i / 219;
+        const a = u * Math.PI * 14;
+        const r = (1 - u) * 160;
+        const x = 320 + Math.cos(a) * r;
+        const y = 510 - u * 360;
+        if (i === 0) octx.moveTo(x, y);
+        else octx.lineTo(x, y);
+      }
+      octx.stroke();
+
+      // Zvijezda 2027
+      octx.fillStyle = "#facc15";
+      octx.font = "bold 46px monospace";
+      octx.textAlign = "center";
+      octx.fillText("★ 2027 ★", 320, 125);
+
+      // Tekst desno
+      octx.textAlign = "left";
+      octx.fillStyle = "#f8fafc";
+      octx.font = "bold 54px monospace";
+      octx.fillText("SRETNA NOVA", 560, 230);
+      octx.fillText("2027. GODINA!", 560, 295);
+
+      octx.fillStyle = "#4ade80";
+      octx.font = "24px monospace";
+      octx.fillText("// Bez bug-ova u produkciji", 560, 355);
+
+      octx.fillStyle = "#facc15";
+      octx.font = "22px monospace";
+      octx.fillText("> Otvori interaktivnu 3D čestitku", 560, 425);
+
+      const a = document.createElement("a");
+      a.download = "og-image.png";
+      a.href = off.toDataURL("image/png");
+      a.click();
+      showToast("og-image.png preuzet!");
+    });
+  </script>
+</body>
+</html>
