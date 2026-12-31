@@ -1,680 +1,225 @@
 <!DOCTYPE html>
 <html lang="bs">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sretna Nova 2027. godina! // Dev Edition</title>
-
-  <!-- OPEN GRAPH ZA VIBER / WHATSAPP / TELEGRAM / FACEBOOK PREVIEW -->
-  <!-- ZAMIJENI "TVOJ-REPO" SA IMENOM SVOG GITHUB REPOZITORIJA -->
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="Sretna Nova 2027. godina! // Dev Edition" />
-  <meta property="og:description" content="Neka sve prođe bez bug-ova u produkciji! Otvori interaktivnu 3D čestitku i pošalji odgovor." />
-  <meta property="og:url" content="https://saracen7mi.github.io/TVOJ-REPO/" />
-  <meta property="og:image" content="https://saracen7mi.github.io/TVOJ-REPO/og-image.png" />
-  <meta property="og:image:secure_url" content="https://saracen7mi.github.io/TVOJ-REPO/og-image.png" />
-  <meta property="og:image:type" content="image/png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-
-  <!-- TWITTER / X PREVIEW -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Sretna Nova 2027. godina! // Dev Edition" />
-  <meta name="twitter:description" content="Neka sve prođe bez bug-ova u produkciji!" />
-  <meta name="twitter:image" content="https://saracen7mi.github.io/TVOJ-REPO/og-image.png" />
-
-  <style>
-    :root {
-      --bg: #070d14;
-      --grid: rgba(45, 212, 191, 0.08);
-      --cyan: #2dd4bf;
-      --green: #4ade80;
-      --gold: #facc15;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --panel: rgba(15, 23, 42, 0.88);
-      --border: rgba(45, 212, 191, 0.25);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-      overflow: hidden;
-      height: 100dvh;
-      width: 100vw;
-      display: flex;
-      flex-direction: column;
-      user-select: none;
-      -webkit-user-select: none;
-      background-image:
-        linear-gradient(var(--grid) 1px, transparent 1px),
-        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-      background-size: 36px 36px;
-    }
-
-    header {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      padding: 14px 16px 8px;
-      text-align: center;
-      z-index: 10;
-      pointer-events: none;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
-    }
-
-    header h1 {
-      font-size: clamp(1.05rem, 4.2vw, 1.6rem);
-      color: #f8fafc;
-      letter-spacing: 0.06em;
-    }
-
-    header p {
-      font-size: clamp(0.68rem, 2.5vw, 0.85rem);
-      color: var(--green);
-      margin-top: 4px;
-    }
-
-    #scene {
-      width: 100%;
-      height: 100%;
-      display: block;
-      touch-action: none;
-      cursor: grab;
-    }
-    #scene:active { cursor: grabbing; }
-
-    .controls {
-      position: fixed;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      z-index: 20;
-      width: min(96vw, 680px);
-    }
-
-    button {
-      font-family: inherit;
-      font-size: 0.78rem;
-      padding: 9px 13px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--text);
-      cursor: pointer;
-      backdrop-filter: blur(8px);
-      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
-    }
-
-    button:hover { border-color: var(--cyan); }
-    button:active { transform: scale(0.96); }
-
-    button.primary {
-      background: rgba(250, 204, 21, 0.16);
-      border-color: var(--gold);
-      color: var(--gold);
-      font-weight: 700;
-    }
-
-    button.accent {
-      background: rgba(74, 222, 128, 0.16);
-      border-color: var(--green);
-      color: var(--green);
-      font-weight: 700;
-    }
-
-    .status {
-      position: fixed;
-      top: 66px;
-      left: 12px;
-      font-size: 0.7rem;
-      color: var(--muted);
-      background: rgba(7, 13, 20, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 6px;
-      padding: 6px 8px;
-      pointer-events: none;
-      z-index: 10;
-      line-height: 1.4;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.8);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 50;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal {
-      width: min(100%, 420px);
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-    }
-
-    .modal h2 {
-      font-size: 1rem;
-      color: var(--gold);
-      margin-bottom: 6px;
-    }
-
-    .modal small {
-      display: block;
-      color: var(--muted);
-      font-size: 0.75rem;
-      margin-bottom: 12px;
-    }
-
-    .modal input,
-    .modal textarea {
-      width: 100%;
-      background: #070d14;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      border-radius: 8px;
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.85rem;
-      padding: 10px;
-      margin-bottom: 10px;
-      outline: none;
-    }
-
-    .modal input:focus,
-    .modal textarea:focus {
-      border-color: var(--cyan);
-    }
-
-    .modal-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: flex-end;
-      margin-top: 6px;
-    }
-
-    .toast {
-      position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #10b981;
-      color: #022c22;
-      font-weight: 700;
-      font-size: 0.78rem;
-      padding: 8px 14px;
-      border-radius: 999px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-      z-index: 60;
-    }
-
-    .toast.show { opacity: 1; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sretna Nova 2027. godina! // Dev Edition</title>
+<!-- ZAMIJENI "TVOJ-REPO" imenom svog GitHub repozitorija -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sretna Nova 2027. godina! // Dev Edition">
+<meta property="og:description" content="Otvori interaktivnu 3D čestitku i pošalji odgovor.">
+<meta property="og:url" content="https://saracen7mi.github.io/TVOJ-REPO/">
+<meta property="og:image" content="https://saracen7mi.github.io/TVOJ-REPO/cestitka-2027.gif">
+<meta property="og:image:type" content="image/gif">
+<meta property="og:image:width" content="540">
+<meta property="og:image:height" content="540">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://saracen7mi.github.io/TVOJ-REPO/cestitka-2027.gif">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#070d14;color:#e2e8f0;font-family:ui-monospace,Menlo,Consolas,monospace;overflow:hidden;height:100dvh;user-select:none;-webkit-user-select:none;
+background-image:linear-gradient(rgba(45,212,191,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(45,212,191,.08) 1px,transparent 1px);background-size:36px 36px}
+header{position:fixed;top:0;left:0;right:0;padding:14px;text-align:center;pointer-events:none}
+h1{font-size:clamp(1.05rem,4.2vw,1.6rem)}
+header p{font-size:clamp(.68rem,2.5vw,.85rem);color:#4ade80;margin-top:4px}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.controls{position:fixed;bottom:14px;left:0;right:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 8px}
+button{font:inherit;font-size:.78rem;padding:9px 13px;border-radius:8px;border:1px solid rgba(45,212,191,.35);background:#0f172a;color:#e2e8f0;cursor:pointer}
+button.gold{border-color:#facc15;color:#facc15;font-weight:700}
+.back{position:fixed;inset:0;background:rgba(2,6,23,.8);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.back.open{display:flex}
+.modal{width:min(100%,420px);background:#0f172a;border:1px solid rgba(45,212,191,.35);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.modal h2{font-size:1rem;color:#facc15}
+input,textarea{font:inherit;font-size:16px;background:#070d14;color:#e2e8f0;border:1px solid #475569;border-radius:8px;padding:10px;user-select:text;-webkit-user-select:text}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+#toast{position:fixed;top:80px;left:50%;transform:translateX(-50%);background:#10b981;color:#022c22;font-size:.78rem;font-weight:700;padding:8px 14px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;white-space:nowrap}
+</style>
 </head>
 <body>
-
-  <header>
-    <h1>SRETNA NOVA 2027. GODINA!</h1>
-    <p>// NEKA SVE PROĐE BEZ BUG-OVA U PRODUKCIJI!</p>
-  </header>
-
-  <div class="status" id="statusBox">
-    phase: <span id="phaseLabel">INIT_AXES</span><br />
-    fps: <span id="fpsLabel">60</span> | bugs_fixed: <span id="bugCount">42</span>
-  </div>
-
-  <canvas id="scene"></canvas>
-
-  <div class="controls">
-    <button id="pauseBtn">⏸ Pauza</button>
-    <button id="resetBtn">↺ git reset & run</button>
-    <button class="primary" id="replyOpenBtn">↩ Odgovori</button>
-    <button class="accent" id="ogBtn">⬇ og-image.png</button>
-  </div>
-
-  <div class="modal-backdrop" id="replyModal">
-    <div class="modal">
-      <h2>// Odgovori na čestitku</h2>
-      <small id="replyHint">Poruka će se iscrtati direktno na čestitki.</small>
-      <input type="text" id="senderName" placeholder="Tvoje ime (npr. Amar)" maxlength="32" />
-      <textarea id="replyText" rows="3" maxlength="120" placeholder="Hvala, živ bio! Sve najbolje u 2027."></textarea>
-      <div class="modal-actions">
-        <button id="closeModalBtn">Zatvori</button>
-        <button id="drawOnlyBtn">Iscrtaj na jelki</button>
-        <button class="accent" id="copyReplyBtn">Kopiraj</button>
-        <button class="primary" id="sendViberBtn">Pošalji na Viber</button>
-      </div>
+<header><h1>SRETNA NOVA 2027. GODINA!</h1><p>// NEKA SVE PROĐE BEZ BUG-OVA U PRODUKCIJI!</p></header>
+<canvas id="scene"></canvas>
+<div class="controls">
+  <button id="pauseBtn">⏸ Pauza</button>
+  <button id="resetBtn">↺ Ispočetka</button>
+  <button id="openBtn" class="gold">↩ Odgovori</button>
+  <button id="gifBtn">🎁 Pošalji GIF</button>
+</div>
+<div class="back" id="modal">
+  <div class="modal">
+    <h2>// Odgovori na čestitku</h2>
+    <input id="name" placeholder="Tvoje ime" maxlength="32">
+    <textarea id="msg" rows="3" maxlength="40" placeholder="Hvala, sve najbolje u 2027!"></textarea>
+    <div class="row">
+      <button id="closeBtn">Zatvori</button>
+      <button id="drawBtn">Iscrtaj</button>
+      <button id="copyBtn">Kopiraj</button>
+      <button id="viberBtn" class="gold">Pošalji na Viber</button>
     </div>
   </div>
+</div>
+<div id="toast"></div>
+<script>
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const TO = params.get("to") || "", WEBHOOK = params.get("webhook") || "";
+const canvas = $("scene"), ctx = canvas.getContext("2d");
+const TOK = ["{ }",";","++","=>","0","1","[]","if","try","ok","λ","π"];
+const COL = ["#facc15","#2dd4bf","#4ade80","#f8fafc"];
+let W, H, t = 0, rotY = 0, rotX = .18, running = true, drag = null, fw = [], reply = null;
 
-  <div class="toast" id="toast"></div>
+function resize() {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  canvas.width = W * d; canvas.height = H * d;
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+}
+addEventListener("resize", resize); resize();
 
-  <script>
-    const params = new URLSearchParams(window.location.search);
-    const TARGET_TO = params.get("to") || "";
-    const WEBHOOK_URL = params.get("webhook") || "";
+canvas.onpointerdown = e => drag = [e.clientX, e.clientY];
+addEventListener("pointermove", e => {
+  if (!drag) return;
+  rotY += (e.clientX - drag[0]) * .008;
+  rotX = Math.max(-.5, Math.min(.65, rotX + (e.clientY - drag[1]) * .005));
+  drag = [e.clientX, e.clientY];
+});
+addEventListener("pointerup", () => drag = null);
+addEventListener("pointercancel", () => drag = null);
 
-    if (TARGET_TO) {
-      document.getElementById("replyHint").textContent =
-        `Poruka za: ${TARGET_TO} — iscrtat će se na čestitki.`;
-    }
+function project(x, y, z) {
+  const x1 = x * Math.cos(rotY) - z * Math.sin(rotY);
+  const z1 = x * Math.sin(rotY) + z * Math.cos(rotY);
+  const y2 = y * Math.cos(rotX) - z1 * Math.sin(rotX);
+  const z2 = y * Math.sin(rotX) + z1 * Math.cos(rotX);
+  const s = Math.min(W, H) * .85 / (520 + z2);
+  return { x: W / 2 + x1 * s, y: H / 2 + 28 - y2 * s, s };
+}
+function text(str, x, y, color, size = 12) {
+  ctx.fillStyle = color;
+  ctx.font = `bold ${size}px monospace`;
+  ctx.fillText(str, x, y);
+}
+function line(a, b, color, width) {
+  ctx.strokeStyle = color; ctx.lineWidth = width;
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+}
+function firework(x, y) {
+  for (let i = 0; i < 20; i++) {
+    const a = Math.PI * 2 * i / 20, v = 1.2 + Math.random() * 2.8;
+    fw.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - .6, life: 1, tok: TOK[i % 12], color: COL[i % 4] });
+  }
+}
 
-    const canvas = document.getElementById("scene");
-    const ctx = canvas.getContext("2d");
+function draw(dt) {
+  ctx.clearRect(0, 0, W, H);
+  ctx.textAlign = "center";
+  if (running) {
+    t = (t + dt) % 13;
+    if (!drag) rotY += dt * .48;
+  }
+  const axes = Math.min(1, t / 2.2) * 190;
+  const tree = Math.max(0, Math.min(1, (t - 1.6) / 5.5));
+  const star = Math.max(0, Math.min(1, (t - 6.8) / 2.2));
 
-    let W = 0, H = 0, DPR = 1;
-    function resize() {
-      DPR = Math.min(window.devicePixelRatio || 1, 2);
-      W = window.innerWidth;
-      H = window.innerHeight;
-      canvas.width = Math.floor(W * DPR);
-      canvas.height = Math.floor(H * DPR);
-      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    }
-    window.addEventListener("resize", resize);
-    resize();
-
-    // State
-    let running = true;
-    let loopTime = 0;
-    const LOOP_DURATION = 13.0; // sekundi
-    let rotY = 0;
-    let rotX = 0.18;
-    let dragging = false;
-    let lastX = 0, lastY = 0;
-    let userMessage = "";
-    let userSender = "";
-    let bugsFixed = 42;
-    let fireworks = [];
-
-    const codeTokens = ["{ }", ";", "++", "=>", "0", "1", "[]", "if", "try", "ok", "λ", "π"];
-
-    // Drag rotacija
-    canvas.addEventListener("pointerdown", (e) => {
-      dragging = true;
-      lastX = e.clientX;
-      lastY = e.clientY;
+  const o = project(0, -135, 0);
+  [[axes,-135,0,"X (coffee)",COL[1]], [0,-135 + axes * 1.75,0,"Y (uptime)",COL[2]], [0,-135,axes,"Z (bugs→0)",COL[0]]]
+    .forEach(([x, y, z, label, c]) => {
+      const p = project(x, y, z);
+      line(o, p, c, 1.5);
+      text(label, p.x, p.y - 6, c, 11);
     });
-    window.addEventListener("pointermove", (e) => {
-      if (!dragging) return;
-      const dx = e.clientX - lastX;
-      const dy = e.clientY - lastY;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      rotY += dx * 0.008;
-      rotX = Math.max(-0.5, Math.min(0.65, rotX + dy * 0.005));
-    });
-    window.addEventListener("pointerup", () => { dragging = false; });
+  text("ROOT_NODE", o.x, o.y + 30, COL[1], 10);
 
-    function project(x, y, z, angleY, angleX) {
-      const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
-      const x1 = x * cosY - z * sinY;
-      const z1 = x * sinY + z * cosY;
+  let prev;
+  for (let i = 0; i < Math.floor(220 * tree); i++) {
+    const u = i / 219, a = u * Math.PI * 16, r = (1 - u) * 140;
+    const p = project(Math.cos(a) * r, -125 + u * 290, Math.sin(a) * r);
+    if (prev) line(prev, p, COL[i % 2 ? 2 : 1], 2.2 * Math.max(.5, p.s));
+    if (i % 14 === 0) text(TOK[(i / 14) % 12], p.x, p.y, COL[i % 28 ? 3 : 0], Math.max(10, 12 * p.s));
+    prev = p;
+  }
 
-      const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
-      const y2 = y * cosX - z1 * sinX;
-      const z2 = y * sinX + z1 * cosX;
-
-      const fov = Math.min(W, H) * 0.85;
-      const dist = 520;
-      const scale = fov / (dist + z2);
-      return {
-        x: W / 2 + x1 * scale,
-        y: H / 2 + 28 - y2 * scale,
-        s: scale,
-        z: z2
-      };
+  if (star > 0) {
+    const top = project(0, 178, 0);
+    ctx.fillStyle = COL[0];
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = (i % 2 ? 9 : 22) * star, a = Math.PI * i / 5 - Math.PI / 2;
+      ctx.lineTo(top.x + Math.cos(a) * r, top.y + Math.sin(a) * r);
     }
+    ctx.fill();
+    text("2027", top.x, top.y + 44 * star, COL[0], 20);
+    if (running && Math.random() < .05 && fw.length < 80) firework(top.x, top.y);
+  }
 
-    function spawnFirework(cx, cy) {
-      const colors = ["#facc15", "#2dd4bf", "#4ade80", "#f8fafc"];
-      for (let i = 0; i < 20; i++) {
-        const ang = (Math.PI * 2 * i) / 20 + Math.random() * 0.2;
-        const spd = 1.2 + Math.random() * 2.8;
-        fireworks.push({
-          x: cx,
-          y: cy,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 0.6,
-          life: 1,
-          token: codeTokens[i % codeTokens.length],
-          color: colors[i % colors.length]
-        });
-      }
-    }
+  fw = fw.filter(f => f.life > 0);
+  for (const f of fw) {
+    f.x += f.vx; f.y += f.vy; f.vy += .035; f.life -= dt * .85;
+    ctx.globalAlpha = Math.max(0, f.life);
+    text(f.tok, f.x, f.y, f.color);
+  }
+  ctx.globalAlpha = 1;
 
-    function drawFrame(dt) {
-      ctx.clearRect(0, 0, W, H);
+  if (reply) {
+    const w = Math.min(W - 24, 460), y = H - 190;
+    ctx.fillStyle = "#0f172a"; ctx.strokeStyle = COL[0];
+    ctx.fillRect((W - w) / 2, y, w, 66);
+    ctx.strokeRect((W - w) / 2, y, w, 66);
+    text(reply.name ? "// Odgovor od: " + reply.name : "// Odgovor:", W / 2, y + 22, COL[0], 11);
+    ctx.fillText(`"${reply.msg}"`, W / 2, y + 48, w - 16);
+  }
+}
 
-      if (running) {
-        loopTime += dt;
-        if (loopTime >= LOOP_DURATION) {
-          loopTime = 0;
-          bugsFixed++;
-          document.getElementById("bugCount").textContent = bugsFixed;
-        }
-        if (!dragging) rotY += dt * 0.48;
-      }
+let last = performance.now();
+requestAnimationFrame(function tick(ts) {
+  draw(Math.max(0, Math.min(.05, (ts - last) / 1000)));
+  last = ts;
+  requestAnimationFrame(tick);
+});
 
-      const t = loopTime;
-      const pAxes = Math.min(1, t / 2.2);
-      const pTree = Math.max(0, Math.min(1, (t - 1.6) / 5.5));
-      const pStar = Math.max(0, Math.min(1, (t - 6.8) / 2.2));
+function toast(m) {
+  $("toast").textContent = m;
+  $("toast").style.opacity = 1;
+  setTimeout(() => $("toast").style.opacity = 0, 2200);
+}
+function apply() {
+  reply = { name: $("name").value.trim(), msg: $("msg").value.trim() || "Hvala, živ bio!" };
+  firework(W / 2, H / 3);
+  if (WEBHOOK) fetch(WEBHOOK, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ to: TO, from: reply.name, message: reply.msg, ts: new Date().toISOString() })
+  }).catch(() => {});
+  return (reply.name ? reply.name + ": " : "") + reply.msg;
+}
+const close = () => $("modal").classList.remove("open");
 
-      let phase = "INIT_AXES";
-      if (t >= 1.6 && t < 6.8) phase = "BUILD_TREE_SPIRAL";
-      else if (t >= 6.8 && t < 10.5) phase = "DEPLOY_STAR_2027";
-      else if (t >= 10.5) phase = "PROD_READY_LOOP";
-      document.getElementById("phaseLabel").textContent = phase;
+$("pauseBtn").onclick = () => {
+  running = !running;
+  $("pauseBtn").textContent = running ? "⏸ Pauza" : "▶ Nastavi";
+};
+$("resetBtn").onclick = () => { t = 0; fw = []; };
+$("openBtn").onclick = () => $("modal").classList.add("open");
+$("closeBtn").onclick = close;
+$("drawBtn").onclick = () => { apply(); close(); };
+$("copyBtn").onclick = () => {
+  navigator.clipboard.writeText(apply() + " — Sretna Nova 2027!")
+    .then(() => toast("Odgovor kopiran!"), () => toast("Kopiranje nije uspjelo"));
+};
+$("viberBtn").onclick = () => {
+  location.href = "viber://forward?text=" + encodeURIComponent(apply() + "\n" + location.href);
+};
 
-      const scaleUnit = Math.min(W, H) * 0.0022;
-      const axisLen = 190 * scaleUnit * 1.45 * pAxes;
-
-      // 3D Ose
-      const origin = project(0, -135, 0, rotY, rotX);
-      const axes = [
-        { p: project(axisLen, -135, 0, rotY, rotX), label: "X (coffee)", color: "rgba(45,212,191,0.65)" },
-        { p: project(0, -135 + axisLen * 1.75, 0, rotY, rotX), label: "Y (uptime)", color: "rgba(74,222,128,0.65)" },
-        { p: project(0, -135, axisLen, rotY, rotX), label: "Z (bugs→0)", color: "rgba(250,204,21,0.65)" }
-      ];
-
-      axes.forEach(a => {
-        ctx.strokeStyle = a.color;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(origin.x, origin.y);
-        ctx.lineTo(a.p.x, a.p.y);
-        ctx.stroke();
-
-        ctx.fillStyle = a.color;
-        ctx.font = "11px monospace";
-        ctx.fillText(a.label, a.p.x + 6, a.p.y + 4);
-      });
-
-      // ROOT_NODE_STABLO
-      ctx.fillStyle = "#0f172a";
-      ctx.strokeStyle = "#2dd4bf";
-      ctx.lineWidth = 1.5;
-      ctx.fillRect(origin.x - 16, origin.y - 4, 32, 34);
-      ctx.strokeRect(origin.x - 16, origin.y - 4, 32, 34);
-      ctx.fillStyle = "#2dd4bf";
-      ctx.font = "10px monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("ROOT_NODE", origin.x, origin.y + 44);
-      ctx.textAlign = "left";
-
-      // Parametarska spirala jelke
-      const totalPts = 220;
-      const drawPts = Math.floor(totalPts * pTree);
-      let prev = null;
-
-      for (let i = 0; i < drawPts; i++) {
-        const u = i / (totalPts - 1);
-        const angle = u * Math.PI * 16;
-        const radius = (1 - u) * 140;
-        const y = -125 + u * 290;
-        const x = Math.cos(angle) * radius;
-        const z = Math.sin(angle) * radius;
-
-        const pt = project(x, y, z, rotY, rotX);
-        if (prev) {
-          ctx.strokeStyle = i % 2 === 0
-            ? `rgba(45, 212, 191, ${0.45 + u * 0.45})`
-            : `rgba(74, 222, 128, ${0.45 + u * 0.45})`;
-          ctx.lineWidth = 2.2 * Math.max(0.5, pt.s);
-          ctx.beginPath();
-          ctx.moveTo(prev.x, prev.y);
-          ctx.lineTo(pt.x, pt.y);
-          ctx.stroke();
-        }
-
-        if (i % 14 === 0) {
-          ctx.fillStyle = i % 28 === 0 ? "#facc15" : "#e2e8f0";
-          ctx.font = `${Math.max(10, Math.round(12 * pt.s))}px monospace`;
-          ctx.fillText(codeTokens[(i / 14) % codeTokens.length], pt.x - 6, pt.y + 4);
-        }
-        prev = pt;
-      }
-
-      // Zvijezda i 2027 na vrhu
-      const top = project(0, 178, 0, rotY, rotX);
-      if (pStar > 0) {
-        ctx.save();
-        ctx.translate(top.x, top.y);
-        ctx.scale(pStar, pStar);
-
-        // Glow
-        const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, 42);
-        grad.addColorStop(0, "rgba(250, 204, 21, 0.7)");
-        grad.addColorStop(1, "rgba(250, 204, 21, 0)");
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(0, 0, 42, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 5-kraka zvijezda
-        ctx.strokeStyle = "#facc15";
-        ctx.fillStyle = "rgba(250, 204, 21, 0.25)";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        for (let i = 0; i < 10; i++) {
-          const r = i % 2 === 0 ? 22 : 9;
-          const a = (Math.PI * i) / 5 - Math.PI / 2;
-          if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-        }
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = "#facc15";
-        ctx.font = "bold 20px monospace";
-        ctx.textAlign = "center";
-        ctx.fillText("2027", 0, 44);
-        ctx.restore();
-        ctx.textAlign = "left";
-
-        if (Math.random() < 0.05 && fireworks.length < 80) {
-          spawnFirework(top.x, top.y);
-        }
-      }
-
-      // Vatromet od koda
-      for (let i = fireworks.length - 1; i >= 0; i--) {
-        const f = fireworks[i];
-        f.x += f.vx;
-        f.y += f.vy;
-        f.vy += 0.035;
-        f.life -= dt * 0.85;
-        if (f.life <= 0) {
-          fireworks.splice(i, 1);
-          continue;
-        }
-        ctx.globalAlpha = f.life;
-        ctx.fillStyle = f.color;
-        ctx.font = "bold 12px monospace";
-        ctx.fillText(f.token, f.x, f.y);
-      }
-      ctx.globalAlpha = 1;
-
-      // Korisnikov odgovor ispisan direktno na čestitki
-      if (userMessage) {
-        const boxW = Math.min(W - 36, 460);
-        const boxX = (W - boxW) / 2;
-        const boxY = H - 145;
-        ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
-        ctx.strokeStyle = "#facc15";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect(boxX, boxY, boxW, 66, 10);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = "#facc15";
-        ctx.font = "bold 11px monospace";
-        ctx.textAlign = "center";
-        const fromLabel = userSender ? `// Odgovor od: ${userSender}` : "// Odgovor:";
-        ctx.fillText(fromLabel, W / 2, boxY + 22);
-
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "13px monospace";
-        ctx.fillText(`"${userMessage}"`, W / 2, boxY + 46);
-        ctx.textAlign = "left";
-      }
-    }
-
-    let lastTs = performance.now();
-    let fpsAccum = 0, fpsCount = 0;
-    function tick(ts) {
-      const dt = Math.min(0.05, (ts - lastTs) / 1000);
-      lastTs = ts;
-      fpsAccum += dt;
-      fpsCount++;
-      if (fpsAccum >= 0.5) {
-        document.getElementById("fpsLabel").textContent = Math.round(fpsCount / fpsAccum);
-        fpsAccum = 0;
-        fpsCount = 0;
-      }
-      drawFrame(dt);
-      requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-
-    // UI Helperi
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2200);
-    }
-
-    document.getElementById("pauseBtn").addEventListener("click", (e) => {
-      running = !running;
-      e.target.textContent = running ? "⏸ Pauza" : "▶ Nastavi";
-    });
-
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      loopTime = 0;
-      fireworks = [];
-      showToast("git reset --hard && run");
-    });
-
-    // Modal Odgovori
-    const modal = document.getElementById("replyModal");
-    document.getElementById("replyOpenBtn").addEventListener("click", () => modal.classList.add("open"));
-    document.getElementById("closeModalBtn").addEventListener("click", () => modal.classList.remove("open"));
-
-    function applyReplyToCanvas() {
-      userSender = document.getElementById("senderName").value.trim();
-      userMessage = document.getElementById("replyText").value.trim() || "Hvala, živ bio!";
-      spawnFirework(W / 2, H / 3);
-      if (WEBHOOK_URL) {
-        fetch(WEBHOOK_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ to: TARGET_TO, from: userSender, message: userMessage, ts: new Date().toISOString() })
-        }).catch(() => {});
-      }
-    }
-
-    document.getElementById("drawOnlyBtn").addEventListener("click", () => {
-      applyReplyToCanvas();
-      modal.classList.remove("open");
-      showToast("Iscrtano na čestitki!");
-    });
-
-    document.getElementById("copyReplyBtn").addEventListener("click", () => {
-      applyReplyToCanvas();
-      const text = `${userSender ? userSender + ": " : ""}${userMessage} — Sretna Nova 2027!`;
-      navigator.clipboard.writeText(text).then(() => showToast("Odgovor kopiran!"));
-    });
-
-    document.getElementById("sendViberBtn").addEventListener("click", () => {
-      applyReplyToCanvas();
-      const text = `${userSender ? userSender + ": " : ""}${userMessage}\n${window.location.href}`;
-      window.location.href = `viber://forward?text=${encodeURIComponent(text)}`;
-    });
-
-    // Generator og-image.png (1200x630) za GitHub Pages / Viber preview
-    document.getElementById("ogBtn").addEventListener("click", () => {
-      const off = document.createElement("canvas");
-      off.width = 1200;
-      off.height = 630;
-      const octx = off.getContext("2d");
-
-      octx.fillStyle = "#070d14";
-      octx.fillRect(0, 0, 1200, 630);
-
-      // Mreža
-      octx.strokeStyle = "rgba(45, 212, 191, 0.1)";
-      octx.lineWidth = 1;
-      for (let x = 0; x < 1200; x += 40) {
-        octx.beginPath(); octx.moveTo(x, 0); octx.lineTo(x, 630); octx.stroke();
-      }
-      for (let y = 0; y < 630; y += 40) {
-        octx.beginPath(); octx.moveTo(0, y); octx.lineTo(1200, y); octx.stroke();
-      }
-
-      // Jelka spirala
-      octx.strokeStyle = "#2dd4bf";
-      octx.lineWidth = 4;
-      octx.beginPath();
-      for (let i = 0; i < 220; i++) {
-        const u = i / 219;
-        const a = u * Math.PI * 14;
-        const r = (1 - u) * 160;
-        const x = 320 + Math.cos(a) * r;
-        const y = 510 - u * 360;
-        if (i === 0) octx.moveTo(x, y);
-        else octx.lineTo(x, y);
-      }
-      octx.stroke();
-
-      // Zvijezda 2027
-      octx.fillStyle = "#facc15";
-      octx.font = "bold 46px monospace";
-      octx.textAlign = "center";
-      octx.fillText("★ 2027 ★", 320, 125);
-
-      // Tekst desno
-      octx.textAlign = "left";
-      octx.fillStyle = "#f8fafc";
-      octx.font = "bold 54px monospace";
-      octx.fillText("SRETNA NOVA", 560, 230);
-      octx.fillText("2027. GODINA!", 560, 295);
-
-      octx.fillStyle = "#4ade80";
-      octx.font = "24px monospace";
-      octx.fillText("// Bez bug-ova u produkciji", 560, 355);
-
-      octx.fillStyle = "#facc15";
-      octx.font = "22px monospace";
-      octx.fillText("> Otvori interaktivnu 3D čestitku", 560, 425);
-
-      const a = document.createElement("a");
-      a.download = "og-image.png";
-      a.href = off.toDataURL("image/png");
-      a.click();
-      showToast("og-image.png preuzet!");
-    });
-  </script>
+// GIF se učita unaprijed, da dijeljenje krene odmah na klik
+let gif;
+fetch("cestitka-2027.gif")
+  .then(r => { if (!r.ok) throw 0; return r.blob(); })
+  .then(b => gif = new File([b], "cestitka-2027.gif", { type: "image/gif" }))
+  .catch(() => $("gifBtn").remove());
+$("gifBtn").onclick = () => {
+  if (gif && navigator.canShare?.({ files: [gif] }))
+    navigator.share({ files: [gif], text: location.href }).catch(() => {});
+  else toast("Preuzmi GIF i pošalji ručno");
+};
+</script>
 </body>
 </html>
